@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  Synthesised sound design — no audio files. Off by default; the
 //  visitor's choice is remembered and restored on their first gesture.
-//    sound.play('hover' | 'click' | 'tink' | 'whoosh')
+//    sound.play('hover' | 'click' | 'tink' | 'whoosh' | 'thwip')
 // ─────────────────────────────────────────────────────────────
 let ctx = null
 let master = null
@@ -74,6 +74,23 @@ const voices = {
     src.connect(bp).connect(g).connect(master)
     src.start(t)
     src.stop(t + 0.85)
+  },
+  // web-shooter: a tight noise burst sweeping down, with a little pitched "zip"
+  thwip: () => {
+    const t = ctx.currentTime
+    const src = ctx.createBufferSource()
+    src.buffer = noiseBuf
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.Q.value = 5
+    bp.frequency.setValueAtTime(4800, t)
+    bp.frequency.exponentialRampToValueAtTime(700, t + 0.13)
+    const g = ctx.createGain()
+    env(g, t, 0.16, 0.003, 0.15)
+    src.connect(bp).connect(g).connect(master)
+    src.start(t, Math.random() * 1.5)
+    src.stop(t + 0.22)
+    tone('sine', 2100, 520, 0.025, 0.09)
   },
 }
 

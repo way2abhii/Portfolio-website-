@@ -24,7 +24,7 @@ export default function Process() {
   )
 
   return (
-    <section className="proc" id="experience" ref={root} data-theme="light">
+    <section className="proc halftone halftone--tl" id="experience" ref={root} data-theme="light">
       <header className="proc__head wrap">
         <span className="eyebrow">(04) Newspaper Clippings & Education Records</span>
         <h2 className="proc__title" data-split>
@@ -35,6 +35,13 @@ export default function Process() {
         {process.map((p, i) => (
           <div className="proc__item" key={p.no} style={{ '--i': i }}>
             <article className="proc__card">
+              {p.masthead && (
+                <header className="proc__mast">
+                  <span className="proc__paper">{p.masthead[0]}</span>
+                  <span className="proc__edition">{p.masthead[1]}</span>
+                </header>
+              )}
+              {p.stamp && <span className="proc__stamp" aria-hidden="true">{p.stamp}</span>}
               <div className="proc__no serif">{p.no}</div>
               <div className="proc__body">
                 <div className="proc__tags"><span>{p.kind}</span></div>

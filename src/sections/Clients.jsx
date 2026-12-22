@@ -4,7 +4,7 @@ import Marquee from '../components/Marquee'
 /** Achievements board — pinned milestones, with the skill marquee beneath. */
 export default function Clients() {
   return (
-    <section className="clients" data-theme="dark">
+    <section className="clients halftone halftone--tr" data-theme="dark">
       <div className="clients__grid wrap">
         <div className="clients__head">
           <span className="eyebrow">(06) Achievements Board</span>

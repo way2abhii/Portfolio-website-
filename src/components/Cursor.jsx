@@ -1,9 +1,26 @@
 import { useEffect, useRef } from 'react'
 import { gsap, isTouch } from '../lib/gsap'
 
+// Spider-sense: zig-zag tingles flaring out around the top of the ring.
+const SENSE = (() => {
+  let d = ''
+  for (let i = 0; i < 7; i++) {
+    const a = ((-165 + i * 25) * Math.PI) / 180
+    const pts = []
+    for (let k = 0; k <= 4; k++) {
+      const r = 34 + k * 3.4
+      const off = k && k < 4 ? (k % 2 ? 2.6 : -2.6) : 0
+      pts.push(`${(50 + Math.cos(a) * r - Math.sin(a) * off).toFixed(1)} ${(50 + Math.sin(a) * r + Math.cos(a) * off).toFixed(1)}`)
+    }
+    d += `M${pts.join('L')}`
+  }
+  return d
+})()
+
 /**
  * Two-body cursor: an instant dot (difference blend) and a trailing ring
  * that morphs into a labelled lens over any [data-cursor="Label"] element.
+ * Over anything clickable, its spider-sense starts tingling.
  */
 export default function Cursor() {
   const ring = useRef(null)
@@ -57,6 +74,9 @@ export default function Cursor() {
   return (
     <>
       <div className="cursor-ring" ref={ring} aria-hidden="true">
+        <svg className="cursor-sense" viewBox="0 0 100 100">
+          <path d={SENSE} />
+        </svg>
         <span className="cursor-ring__label" ref={label} />
       </div>
       <div className="cursor-dot" ref={dot} aria-hidden="true" />

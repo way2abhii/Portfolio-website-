@@ -1,10 +1,12 @@
 import { useId } from 'react'
-import { site } from '../config/site'
+import { site, socials } from '../config/site'
 import Button, { RollText } from './Button'
 import { Clock } from './Header'
 import Magnetic from './Magnetic'
 import VariableWord from './VariableWord'
 import Icon from './Icon'
+import SpiderMark from './SpiderMark'
+import WebCorner from './WebCorner'
 import { scrollTo } from '../lib/lenis'
 
 export function OrbLink({ href = `mailto:${site.email}`, text = 'Send a signal' }) {
@@ -22,7 +24,7 @@ export function OrbLink({ href = `mailto:${site.email}`, text = 'Send a signal' 
           </text>
         </svg>
         <span className="orb__core">
-          <Icon name="arrowUpRight" size={34} stroke={1} />
+          <SpiderMark size={46} weight={4} />
         </span>
       </a>
     </Magnetic>
@@ -41,6 +43,7 @@ function onSubmit(e) {
 export default function Footer() {
   return (
     <footer className="ftr" id="contact" data-theme="dark">
+      <WebCorner corner="tr" seed={21} rings={9} />
       <section className="ftr__cta wrap">
         <span className="eyebrow">(07) Spider Signal — light the signal to reach me</span>
         <h2 className="ftr__title" data-split>
@@ -84,21 +87,33 @@ export default function Footer() {
           ))}
         </div>
         <div className="ftr__col">
-          <span className="ftr__label">💻 GitHub</span>
-          <a href={site.github.href} target="_blank" rel="noreferrer" className="ftr__link"><RollText>{site.github.label}</RollText></a>
+          <span className="ftr__label">🕸 Web of links</span>
+          {socials.map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="ftr__link"><RollText>{s.label}</RollText></a>
+          ))}
+          <span className="ftr__handle">{site.github.label}</span>
         </div>
       </div>
 
       <VariableWord text={site.wordmark} className="ftr__word" />
 
       <div className="ftr__base wrap">
-        <span>Designed & Built with 🕸 by {site.name} • 2026</span>
+        <span>Designed & Built with 🕸 by {site.name} • {new Date().getFullYear()}</span>
         <span className="ftr__coords">“{site.quote}”</span>
         <button className="ftr__top" onClick={() => scrollTo(0, { duration: 2.2 })}>
           <RollText>Back to top</RollText>
           <Icon name="arrowUpRight" size={14} className="ftr__top-ico" />
         </button>
       </div>
+
+      {/* 🕷 shh. A tiny spider in the very bottom corner keeps a secret. */}
+      <p className="secret">
+        <span className="secret__spider">
+          <span className="secret__thread" />
+          <SpiderMark size={9} weight={5} />
+        </span>
+        <span className="secret__msg">Special thanks to my Sharvari, who made me this ♥</span>
+      </p>
     </footer>
   )
 }

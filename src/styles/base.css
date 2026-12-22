@@ -1,21 +1,28 @@
 /* ─────────────────────────────────────────────────────────────
-   HALCYON — design tokens
-   Swap --accent + fonts to re-skin; theme palettes live in lib/theme.js
+   THE CODE SLINGER — design tokens
+   Spidey red + suit blue on night navy and comic newsprint.
+   Theme palettes live in lib/theme.js
    ───────────────────────────────────────────────────────────── */
 :root {
-  --bg: #08080a;
+  --bg: #07080f;
   --fg: #ece8e1;
-  --muted: rgba(236, 232, 225, 0.56);
+  --muted: rgba(236, 232, 225, 0.58);
   --line: rgba(236, 232, 225, 0.14);
-  --card: #111114;
+  --card: #0f1220;
   --shell: rgba(236, 232, 225, 0.05);
-  --accent: #ff5c28;
-  --ink: #0b0b0d;
+  --accent: #e62429;
+  --blue: #2b5bff;
+  --ink: #0a0b12;
   --paper: #ece8e1;
+  --news: #f4eddc;
 
   --sans: 'Geist', 'Satoshi', ui-sans-serif, system-ui, sans-serif;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
+  --comic: 'Bangers', 'Impact', 'Arial Black', sans-serif;
+
+  /* the spider emblem, for CSS masks */
+  --spider: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M29 21L23 13L21 3M35 21L41 13L43 3M28.5 25L17 20L9 9M35.5 25L47 20L55 9M28 31L16 36L7 47M36 31L48 36L57 47M29 36L22 46L20 60M35 36L42 46L44 60' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cellipse cx='32' cy='22.5' rx='5' ry='5.4'/%3E%3Cpath d='M32 27c4.6 0 6.6 5.6 6.6 11.4S35.6 52 32 52s-6.6-7.8-6.6-13.6S27.4 27 32 27Z'/%3E%3C/svg%3E");
 
   --pad: clamp(16px, 3.4vw, 60px);
   --gap: clamp(12px, 1.6vw, 28px);
@@ -70,7 +77,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: var(--ink);
+  color: #fff;
 }
 
 a {
@@ -136,11 +143,12 @@ html.has-cursor * {
 }
 .eyebrow::before {
   content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
   background: var(--accent);
-  box-shadow: 0 0 12px var(--accent);
+  -webkit-mask: var(--spider) center / contain no-repeat;
+  mask: var(--spider) center / contain no-repeat;
 }
 
 .split-line {
@@ -196,6 +204,7 @@ h3 {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }

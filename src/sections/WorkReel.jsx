@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { requestArt } from '../lib/art'
 import { gsap, useGSAP } from '../lib/gsap'
 import { projects } from '../data/content'
+import { site } from '../config/site'
 import Media from '../components/Media'
 import Icon from '../components/Icon'
 
@@ -56,7 +57,7 @@ export default function WorkReel() {
   )
 
   return (
-    <section className="reel" id="projects" ref={root} data-theme="dark">
+    <section className="reel halftone halftone--blue halftone--br" id="projects" ref={root} data-theme="dark">
       <div className="reel__track">
         <header className="reel__head">
           <span className="eyebrow">(03) Mission Files</span>
@@ -65,7 +66,7 @@ export default function WorkReel() {
             <br />
             <em className="serif">operations.</em>
           </h2>
-          <p className="reel__lede">// Completed operations & evidence</p>
+          <p className="reel__lede">// {projects.length} case files on record. Every panel is a mission; the evidence is on GitHub.</p>
           <span className="reel__hint">
             Keep scrolling <Icon name="arrowRight" size={16} />
           </span>
@@ -75,7 +76,8 @@ export default function WorkReel() {
           <article className={`reel__card reel__card--${i % 3}`} key={p.slug} data-cursor="Mission">
             <div className="reel__frame">
               <Media art={p.art} liquid className="reel__media" />
-              <span className="reel__idx">{String(i + 1).padStart(2, '0')}</span>
+              <span className="reel__idx">Mission {String(i + 1).padStart(2, '0')}</span>
+              {p.sfx && <span className={`reel__sfx reel__sfx--${i % 3}`} aria-hidden="true">{p.sfx}</span>}
             </div>
             <div className="reel__meta">
               <span>{p.category}</span>
@@ -84,14 +86,24 @@ export default function WorkReel() {
               <ul className="reel__tags">
                 {p.tags.map((t) => <li key={t}>{t}</li>)}
               </ul>
-              <div className="reel__links">
-                {p.links.map((l) => (
-                  <a key={l.label} href={l.href}>{l.label} →</a>
-                ))}
-              </div>
+              {p.links.length > 0 && (
+                <div className="reel__links">
+                  {p.links.map((l) => (
+                    <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label} →</a>
+                  ))}
+                </div>
+              )}
             </div>
           </article>
         ))}
+
+        <a className="reel__all" href={site.github.href} target="_blank" rel="noreferrer" data-cursor="Raid the archive">
+          <span className="reel__all-count">{site.github.repos}</span>
+          <span className="reel__all-text">
+            repos on GitHub <Icon name="arrowUpRight" size={16} />
+          </span>
+          <span className="reel__all-user">@{site.github.href.split('/').pop()}</span>
+        </a>
       </div>
       <div className="reel__progress wrap">
         <span className="reel__progress-fill" />

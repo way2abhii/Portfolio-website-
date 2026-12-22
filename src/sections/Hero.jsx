@@ -5,6 +5,7 @@ import { useApp } from '../lib/app'
 import { site } from '../config/site'
 import HeroShader from '../components/HeroShader'
 import Button from '../components/Button'
+import SpiderMark, { Dangle } from '../components/SpiderMark'
 
 /** A word that flips through a 3D drum, smoothly re-measuring its slot. */
 function RotatingWord({ words, ready }) {
@@ -66,7 +67,9 @@ export default function Hero() {
             pin: true,
             onUpdate: (s) => {
               progress.current = s.progress
-              setTheme(s.progress > 0.8 ? 'light' : 'dark')
+              // only while the hero is on stage: a jump straight past it (End key) must not
+              // overwrite the palette of the section it lands on
+              if (s.isActive) setTheme(s.progress > 0.8 ? 'light' : 'dark')
             },
           },
         })
@@ -74,6 +77,7 @@ export default function Hero() {
         .to(q('.hero__l2'), { xPercent: 10, ease: 'none' }, 0)
         .to(q('.hero__l3'), { xPercent: -6, ease: 'none' }, 0)
         .to(q('.hero__inner'), { scale: 1.22, autoAlpha: 0, filter: 'blur(16px)', ease: 'power1.in', duration: 0.7 }, 0)
+        .to(q('.hero__hang'), { yPercent: -100, ease: 'power2.in', duration: 0.45 }, 0)
         .fromTo(q('.hero__slat'), { scaleX: 0 }, { scaleX: 1, ease: 'power3.inOut', duration: 0.5, stagger: { each: 0.045, from: 'center' } }, 0.12)
         .fromTo(q('.hero__def > *'), { y: 80, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.04, ease: 'power3.out', duration: 0.35 }, 0.62)
 
@@ -107,6 +111,9 @@ export default function Hero() {
         .from(q('.hero__top > *'), { yPercent: 120, autoAlpha: 0, stagger: 0.08, duration: 1.1 }, 0.5)
         .from(q('.hero__bottom > *'), { y: 40, autoAlpha: 0, filter: 'blur(8px)', stagger: 0.1, duration: 1.3, clearProps: 'filter' }, 0.8)
         .from(q('.hero__scroll-line'), { scaleY: 0, transformOrigin: '50% 0%', duration: 1.4 }, 1.1)
+        // a spider lets itself down on its silk
+        .from(q('.hero__hang .dangle__thread'), { height: 0, duration: 2.4, ease: 'elastic.out(1, 0.45)' }, 1.3)
+        .from(q('.hero__hang .dangle__spider'), { autoAlpha: 0, duration: 0.4 }, 1.3)
     },
     { scope: root, dependencies: [ready] },
   )
@@ -114,6 +121,9 @@ export default function Hero() {
   return (
     <section className="hero" id="hero" ref={root}>
       <HeroShader intro={ready} progress={progress} />
+      <div className="hero__hang">
+        <Dangle len="clamp(140px, 26vh, 300px)" size={42} />
+      </div>
       <div className="hero__inner wrap">
         <div className="hero__top">
           <span className="hero__meta">( 🕸 {site.alias} )</span>
@@ -121,7 +131,7 @@ export default function Hero() {
           <span className="hero__meta hero__meta--r">{site.location}</span>
         </div>
 
-        <h1 className="hero__title" aria-label={`Abhinav Varshney — ${site.tagline}`}>
+        <h1 className="hero__title verse" aria-label={`Abhinav Varshney — ${site.tagline}`}>
           <span className="hero__line hero__l1"><span className="hero__txt">Abhinav</span></span>
           <span className="hero__line hero__l2"><span className="hero__txt">Varshney</span></span>
           <span className="hero__line hero__l3">
@@ -130,7 +140,9 @@ export default function Hero() {
         </h1>
 
         <div className="hero__bottom">
-          <p className="hero__lede">{site.tagline}</p>
+          <p className="hero__lede">
+            <span className="hero__catch">{site.catchphrase}.</span> Building agents, automations and models that swing into action.
+          </p>
           <div className="hero__btns">
             <Button href="#projects" variant="glass">View missions</Button>
             <Button href="#contact" variant="glass" icon="arrowRight">Send signal</Button>
@@ -147,6 +159,7 @@ export default function Hero() {
           {Array.from({ length: 8 }, (_, i) => <span className="hero__slat" key={i} />)}
         </div>
         <div className="hero__def">
+          <SpiderMark size={46} className="hero__def-mark" />
           <span className="hero__def-word serif">The Code Slinger</span>
           <span className="hero__def-meta">
             <span>Abhinav Varshney</span>

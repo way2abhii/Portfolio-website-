@@ -22,7 +22,7 @@ export default function Impact() {
             </div>
           ))}
         </div>
-        <span className="impact__hint">Move to align the field · Click to send a pulse</span>
+        <span className="impact__hint">Move to steer the spider-sense · Click to send a pulse</span>
       </div>
     </section>
   )

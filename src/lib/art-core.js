@@ -4,6 +4,7 @@
 //  procedurally from { style, palette, seed } so the template ships
 //  with zero stock assets. Pass a real `src` to <Media> to swap in photos.
 // ─────────────────────────────────────────────────────────────
+import { TAU, webGeometry, strokeWeb, paintSpider } from './web'
 
 export const palettes = {
   ember: ['#0C0A0A', '#FF5C28', '#FFC2A1', '#3A1D14'],
@@ -14,7 +15,12 @@ export const palettes = {
   sand: ['#D8CAB3', '#221D1A', '#F4EDE1', '#A9553A'],
   cobalt: ['#E8EBEE', '#2140FF', '#0B0B0F', '#A9B6FF'],
   rust: ['#170D09', '#D9572B', '#F2DEC6', '#5A2C1A'],
-  ink: ['#08080A', '#ECE8E1', '#FF5C28', '#232328'],
+  ink: ['#08080A', '#ECE8E1', '#E62429', '#232328'],
+  // Spider palettes: [background, main, highlight, glow]
+  spidey: ['#07080F', '#E62429', '#ECE8E1', '#1B2A6B'],
+  suit: ['#060B1F', '#2B5BFF', '#ECE8E1', '#7A0F1A'],
+  comic: ['#ECE8E1', '#E62429', '#0A0B12', '#2B5BFF'],
+  noir: ['#0A0B12', '#ECE8E1', '#E62429', '#1A1D2B'],
 }
 
 /* ---------- seeded utilities ---------- */
@@ -98,6 +104,40 @@ function glow(ctx, x, y, r, color, a = 0.5) {
   g.addColorStop(1, hexA(color, 0))
   ctx.fillStyle = g
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+}
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v))
+
+/** Comic-book Ben-Day dots on a 45° screen; `size(u, v)` gives 0–1 dot size at a normalised point. */
+function halftone(ctx, w, h, color, cell, size) {
+  const ca = Math.SQRT1_2
+  const diag = Math.hypot(w, h) / 2 + cell
+  ctx.fillStyle = color
+  ctx.beginPath()
+  for (let v = -diag; v < diag; v += cell)
+    for (let u = -diag; u < diag; u += cell) {
+      const x = w / 2 + (u - v) * ca
+      const y = h / 2 + (u + v) * ca
+      if (x < -cell || y < -cell || x > w + cell || y > h + cell) continue
+      const rr = size(x / w, y / h) * cell * 0.52
+      if (rr < 0.4) continue
+      ctx.moveTo(x + rr, y)
+      ctx.arc(x, y, rr, 0, TAU)
+    }
+  ctx.fill()
+}
+
+/** A jagged comic starburst, the shape behind every "POW!". */
+function starburst(ctx, cx, cy, r0, r1, spikes, r) {
+  ctx.beginPath()
+  for (let i = 0; i < spikes * 2; i++) {
+    const a = (i / (spikes * 2)) * TAU + (r() - 0.5) * 0.08
+    const rr = (i % 2 ? r0 : r1) * (0.82 + r() * 0.32)
+    const x = cx + Math.cos(a) * rr
+    const y = cy + Math.sin(a) * rr
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)
+  }
+  ctx.closePath()
 }
 
 /* ---------- styles ---------- */
@@ -374,6 +414,176 @@ const styles = {
       ctx.stroke()
     }
   },
+
+  /* ---------- spider styles ---------- */
+
+  // an orb web catching the light, Ben-Day dots in the corner, a spider on its line
+  web(ctx, w, h, r, n, [bg, c1, c2, c3]) {
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+    glow(ctx, w * 0.25, h * 0.85, w * 1.1, c3, 0.9)
+    const cx = w * (0.32 + r() * 0.36)
+    const cy = h * (0.28 + r() * 0.24)
+    glow(ctx, cx, cy, w * 0.55, c1, 0.32)
+    const corner = r() > 0.5 ? [0.92, 0.92] : [0.08, 0.95]
+    halftone(ctx, w, h, hexA(c1, 0.5), w / 64, (u, v) => clamp01(1 - Math.hypot(u - corner[0], v - corner[1]) * 1.7))
+    const g = webGeometry({ cx, cy, r: Math.hypot(w, h) * 0.78, spokes: 15 + Math.floor(r() * 5), rings: 12 + Math.floor(r() * 4), sag: 0.12 + r() * 0.1, jitter: 0.6, seed: Math.floor(r() * 1e6) })
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = hexA(c2, 0.6)
+    ctx.lineWidth = w / 640
+    strokeWeb(ctx, g)
+    ctx.fillStyle = hexA(c2, 0.9)
+    for (const ring of g.rings)
+      for (const s of ring)
+        if (r() > 0.9) {
+          ctx.beginPath()
+          ctx.arc(s[0], s[1], w * (0.002 + r() * 0.003), 0, TAU)
+          ctx.fill()
+        }
+    const sx = cx + (r() - 0.5) * w * 0.24
+    const sy = cy + h * (0.12 + r() * 0.14)
+    ctx.strokeStyle = hexA(c2, 0.75)
+    ctx.lineWidth = w / 900
+    ctx.beginPath()
+    ctx.moveTo(sx, 0)
+    ctx.lineTo(sx, sy)
+    ctx.stroke()
+    paintSpider(ctx, sx, sy + w * 0.04, w * 0.09, c1, Math.PI)
+  },
+
+  // the city at night under a halftone moon, web-lines strung between the rooftops
+  skyline(ctx, w, h, r, n, [bg, c1, c2, c3]) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h)
+    sky.addColorStop(0, bg)
+    sky.addColorStop(1, c3)
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, w, h)
+    const mx = w * (0.28 + r() * 0.44)
+    const my = h * (0.16 + r() * 0.16)
+    const mr = w * (0.17 + r() * 0.08)
+    glow(ctx, mx, my, mr * 2.8, c1, 0.42)
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(mx, my, mr, 0, TAU)
+    ctx.fillStyle = hexA(c1, 0.72)
+    ctx.fill()
+    ctx.clip()
+    halftone(ctx, w, h, hexA(c2, 0.55), w / 52, (u, v) => clamp01(1 - Math.hypot(u * w - (mx - mr * 0.4), v * h - (my - mr * 0.4)) / (mr * 1.7)))
+    ctx.restore()
+
+    const roofs = []
+    const layer = (base, amp, minW, maxW, fill, lit, keep) => {
+      let x = -r() * w * maxW
+      while (x < w) {
+        const bw = w * (minW + r() * (maxW - minW))
+        const bh = h * (base + r() * amp) * (r() > 0.86 ? 1.4 : 1)
+        const top = h - bh
+        ctx.fillStyle = fill
+        ctx.fillRect(x, top, bw - w * 0.005, bh)
+        if (r() > 0.7) ctx.fillRect(x + bw * 0.46, top - bh * 0.14, Math.max(2, bw * 0.05), bh * 0.14)
+        if (keep) roofs.push([x + bw / 2, top])
+        ctx.fillStyle = lit
+        const cols = 4 + Math.floor(r() * 3)
+        const cw = (bw - w * 0.005) / cols
+        for (let wy = top + cw * 0.7; wy < h - cw; wy += cw * 1.25)
+          for (let k = 0; k < cols; k++) if (r() > 0.66) ctx.fillRect(x + k * cw + cw * 0.3, wy, cw * 0.4, cw * 0.55)
+        x += bw
+      }
+    }
+    layer(0.3, 0.22, 0.07, 0.13, hexA(bg, 0.7), hexA(c2, 0.22), false)
+    layer(0.16, 0.2, 0.1, 0.2, bg, hexA(c2, 0.45), true)
+
+    // a web-line swing: silk strung from off-canvas above down to a rooftop, and a spider riding it
+    ctx.strokeStyle = hexA(c2, 0.7)
+    ctx.lineWidth = w / 700
+    for (let i = 0; i < 3; i++) {
+      const [rx, ry] = roofs[Math.floor(r() * roofs.length)] || [w / 2, h * 0.7]
+      const ax = rx + (r() - 0.5) * w * 0.9
+      ctx.beginPath()
+      ctx.moveTo(ax, -h * 0.05)
+      ctx.quadraticCurveTo((ax + rx) / 2, ry * 0.55 + h * 0.1, rx, ry)
+      ctx.stroke()
+      if (!i) paintSpider(ctx, (ax + rx) / 2, ry * 0.42 + h * 0.06, w * 0.05, c1, Math.atan2(ry, rx - ax) - Math.PI / 2)
+    }
+  },
+
+  // a comic panel exploding: speed rays, halftone, a "POW" starburst with the emblem at its heart
+  burst(ctx, w, h, r, n, [bg, c1, c2, c3]) {
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+    const cx = w * (0.38 + r() * 0.24)
+    const cy = h * (0.38 + r() * 0.24)
+    const R = Math.hypot(w, h)
+    const rays = 30 + Math.floor(r() * 18)
+    ctx.fillStyle = hexA(c1, 0.16)
+    for (let i = 0; i < rays; i++) {
+      const a0 = (i / rays) * TAU
+      const a1 = a0 + (TAU / rays) * (0.3 + r() * 0.35)
+      ctx.beginPath()
+      ctx.moveTo(cx, cy)
+      ctx.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R)
+      ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R)
+      ctx.closePath()
+      ctx.fill()
+    }
+    halftone(ctx, w, h, hexA(c1, 0.55), w / 46, (u, v) => clamp01(Math.hypot(u - cx / w, (v - cy / h) * (h / w)) * 1.6 - 0.25))
+    const ink = w / 90
+    starburst(ctx, cx, cy, w * 0.22, w * 0.4, 13 + Math.floor(r() * 5), r)
+    ctx.fillStyle = c3
+    ctx.fill()
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = ink
+    ctx.strokeStyle = c2
+    ctx.stroke()
+    starburst(ctx, cx, cy, w * 0.13, w * 0.24, 11, r)
+    ctx.fillStyle = c1
+    ctx.fill()
+    ctx.lineWidth = ink * 0.7
+    ctx.stroke()
+    paintSpider(ctx, cx, cy, w * 0.2, bg, (r() - 0.5) * 0.4)
+  },
+
+  // spider-sense: zig-zag tingles flaring out above the emblem, radar rings, a glow
+  sense(ctx, w, h, r, n, [bg, c1, c2, c3]) {
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
+    const cx = w * 0.5
+    const cy = h * (0.56 + r() * 0.1)
+    glow(ctx, cx, cy, w * 1.0, c3, 0.95)
+    glow(ctx, cx, cy, w * 0.38, c1, 0.55)
+    ctx.strokeStyle = hexA(c2, 0.09)
+    ctx.lineWidth = w / 900
+    for (let i = 1; i < 16; i++) {
+      ctx.beginPath()
+      ctx.arc(cx, cy, i * w * 0.065, 0, TAU)
+      ctx.stroke()
+    }
+    halftone(ctx, w, h, hexA(c1, 0.3), w / 58, (u, v) => clamp01((v - 0.62) * 2.4))
+    const count = 9 + Math.floor(r() * 4)
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI + ((i + 0.5) / count) * Math.PI + (r() - 0.5) * 0.12
+      const r0 = w * (0.18 + r() * 0.04)
+      const r1 = r0 + w * (0.16 + r() * 0.14)
+      const kinks = 5 + Math.floor(r() * 3)
+      const amp = w * 0.014
+      const pts = []
+      for (let k = 0; k <= kinks; k++) {
+        const rr = r0 + ((r1 - r0) * k) / kinks
+        const off = k && k < kinks ? (k % 2 ? amp : -amp) : 0
+        pts.push([cx + Math.cos(a) * rr - Math.sin(a) * off, cy + Math.sin(a) * rr + Math.cos(a) * off])
+      }
+      for (const [col, lw] of [[hexA(c2, 0.25), w / 50], [c1, w / 110]]) {
+        ctx.strokeStyle = col
+        ctx.lineWidth = lw
+        ctx.beginPath()
+        pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+        ctx.stroke()
+      }
+    }
+    paintSpider(ctx, cx, cy, w * 0.22, c2)
+  },
 }
 
 export const artStyles = Object.keys(styles)
@@ -384,6 +594,6 @@ export function paint(canvas, { style = 'flow', palette = 'ember', seed = 1 }) {
   const ctx = canvas.getContext('2d')
   const rand = mulberry(seed * 9973 + style.length * 131)
   const noise = makeNoise(rand)
-  ;(styles[style] || styles.flow)(ctx, w, h, rand, noise, palettes[palette] || palettes.ember)
+  ;(styles[style] || styles.flow)(ctx, w, h, rand, noise, palettes[palette] || palettes.spidey)
   grain(ctx, w, h)
 }

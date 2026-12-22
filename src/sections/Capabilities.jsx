@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { gsap, useGSAP } from '../lib/gsap'
 import { services } from '../data/content'
 import Media from '../components/Media'
+import WebCorner from '../components/WebCorner'
 
 const STEP = 360 / 14
 
@@ -81,13 +82,17 @@ export default function Capabilities() {
 
   const s = services[active]
   return (
-    <section className="caps" id="skills" ref={root} data-theme="light">
+    <section className="caps halftone halftone--bl" id="skills" ref={root} data-theme="light">
+      <WebCorner corner="tr" seed={9} spokes={6} />
       <div className="caps__pin wrap">
         <div className="caps__side">
           <span className="eyebrow">(02) Spider Powers</span>
           <h2 className="caps__title">
             The arsenal of <em className="serif">abilities.</em>
           </h2>
+          <p className="caps__sense">
+            <span className="caps__sense-dot" /> Spider-sense: tingling
+          </p>
           <div className="caps__detail" key={active}>
             <Bars items={s.items} />
           </div>

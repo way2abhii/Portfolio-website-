@@ -5,8 +5,10 @@ import { initSound } from './lib/sound'
 import { TransitionProvider } from './components/Transition'
 import Preloader from './components/Preloader'
 import Cursor from './components/Cursor'
+import WebShooter from './components/WebShooter'
 import Header from './components/Header'
 import Home from './pages/Home'
+import { site } from './config/site'
 
 function SvgDefs() {
   return (
@@ -37,6 +39,12 @@ export default function App() {
     }
     document.addEventListener('click', onClick)
     const stopSound = initSound({ ambient: 'drone' })
+    // a hello for anyone who opens the devtools
+    console.log(
+      '%c🕷 Spider-sense tingling…%c\nYou found the console. Somewhere on this page a tiny spider keeps a secret.\nWant to team up? ' + site.email,
+      'font: 700 16px/1.6 system-ui; color: #E62429',
+      'font: 13px/1.6 system-ui; color: inherit',
+    )
     return () => {
       document.removeEventListener('click', onClick)
       if (typeof stopSound === 'function') stopSound()
@@ -49,6 +57,7 @@ export default function App() {
         <a href="#main" className="skip">Skip to content</a>
         <SvgDefs />
         <Cursor />
+        <WebShooter />
         <Header />
         <main id="main">
           <Home />

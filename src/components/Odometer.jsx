@@ -20,10 +20,12 @@ export default function Odometer({ value, suffix = '', className = '' }) {
           scrollTrigger: { trigger: ref.current, start: 'top 90%', once: true },
         },
       )
-      gsap.from(ref.current.querySelector('.odo__suffix'), {
-        autoAlpha: 0, x: -20, duration: 1, delay: 0.9,
-        scrollTrigger: { trigger: ref.current, start: 'top 90%', once: true },
-      })
+      const sfx = ref.current.querySelector('.odo__suffix')
+      if (sfx)
+        gsap.from(sfx, {
+          autoAlpha: 0, x: -20, duration: 1, delay: 0.9,
+          scrollTrigger: { trigger: ref.current, start: 'top 90%', once: true },
+        })
     },
     { scope: ref },
   )

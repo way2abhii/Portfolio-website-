@@ -3,12 +3,13 @@ import { gsap, useGSAP } from '../lib/gsap'
 import { profile } from '../data/content'
 import Media from '../components/Media'
 import Button from '../components/Button'
+import WebCorner from '../components/WebCorner'
 
 const T = [
   'Aspiring', { em: 'AI/ML' }, 'Engineer', 'with', 'hands-on', 'experience', 'building', 'intelligent', 'automation', 'systems,',
-  { pill: { style: 'aura', palette: 'ember', seed: 3, w: 600, h: 360 } },
+  { pill: { style: 'web', palette: 'spidey', seed: 3, w: 600, h: 360 } },
   'Generative', 'AI', 'applications,', 'and', 'data', 'pipelines.', 'Proficient', 'in', 'designing', { em: 'agentic' }, 'workflows',
-  { pill: { style: 'rings', palette: 'violet', seed: 9, w: 600, h: 360 } }, 'using', 'LangChain', 'and', { em: 'LangGraph.' },
+  { pill: { style: 'sense', palette: 'suit', seed: 9, w: 600, h: 360 } }, 'using', 'LangChain', 'and', { em: 'LangGraph.' },
 ]
 
 /** Case File #001. Words surface from the fog as you read; images open inside the sentence. */
@@ -34,7 +35,8 @@ export default function Manifesto() {
 
   let wi = 0
   return (
-    <section className="mf" id="about" ref={root} data-theme="light" data-theme-start="top bottom">
+    <section className="mf halftone halftone--tr" id="about" ref={root} data-theme="light" data-theme-start="top bottom">
+      <WebCorner corner="tr" seed={4} />
       <div className="wrap mf__grid">
         <div className="mf__aside">
           <span className="eyebrow">(01) Case File #001</span>

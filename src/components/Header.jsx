@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { stopScroll, startScroll } from '../lib/lenis'
-import { site } from '../config/site'
+import { site, socials } from '../config/site'
+import { SPIDER_BODY_D, SPIDER_LEGS_D, webGeometry, webPaths } from '../lib/web'
 import { RollText } from './Button'
+import WebCorner from './WebCorner'
 import Media from './Media'
 import Icon from './Icon'
 import SoundToggle from './SoundToggle'
@@ -20,13 +22,21 @@ export function Clock({ tz = site.timezone, withSeconds = false }) {
   )
 }
 
+const LOGO_WEB = webPaths(webGeometry({ cx: 16, cy: 16, r: 15.5, spokes: 8, rings: 2, sag: 0.22, jitter: 0, seed: 8 }))
+
+/** A spider sitting at the hub of its web. On hover the web turns beneath it. */
 export function Logo() {
   return (
     <span className="logo">
       <svg className="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-        <circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" strokeWidth="1" />
-        <path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4 5.4 26.6" stroke="var(--accent)" strokeWidth="1" />
+        <g className="logo__web" fill="none" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round">
+          {[...LOGO_WEB.spokes, ...LOGO_WEB.rings].map((d, i) => <path key={i} d={d} />)}
+        </g>
+        <g className="logo__spider" transform="translate(8.5 8.5) scale(0.234)">
+          <path d={SPIDER_LEGS_D} fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="32" cy="22.5" rx="5" ry="5.4" fill="currentColor" />
+          <path d={SPIDER_BODY_D} fill="currentColor" />
+        </g>
       </svg>
       <span className="logo__word">{site.wordmark}</span>
     </span>
@@ -70,6 +80,7 @@ export default function Header() {
         .fromTo(q('.menu__idx'), { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: 0.8, stagger: 0.06 }, 0.5)
         .fromTo(q('.menu__preview'), { clipPath: 'inset(100% 0% 0% 0% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1.2, ease: 'silk' }, 0.3)
         .fromTo(q('.menu__foot > *'), { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.05 }, 0.55)
+        .fromTo(q('.menu__web path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, stagger: 0.03, ease: 'power2.out' }, 0.4)
     },
     { scope: menu },
   )
@@ -126,6 +137,8 @@ export default function Header() {
       </header>
 
       <div className="menu" ref={menu} aria-hidden={!open} inert={open ? undefined : ''}>
+        <WebCorner corner="tr" seed={12} className="menu__web" animate={false} />
+        <WebCorner corner="bl" seed={5} spokes={6} rings={6} className="menu__web" animate={false} />
         <div className="menu__inner">
           <ul className="menu__links">
             {site.nav.map((n, i) => (
@@ -151,7 +164,9 @@ export default function Header() {
           <div className="menu__foot">
             <a href={`mailto:${site.email}`} className="menu__mail">{site.email}</a>
             <div className="menu__socials">
-              <a href={site.github.href} target="_blank" rel="noreferrer"><RollText>GitHub</RollText></a>
+              {socials.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noreferrer"><RollText>{s.label}</RollText></a>
+              ))}
             </div>
             <span className="menu__addr">{site.location}</span>
             <SoundToggle className="menu__snd" />

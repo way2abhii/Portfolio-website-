@@ -1,30 +1,33 @@
 import { gsap } from './gsap'
 
 // Sections declare data-theme="dark|light|ember"; the whole page morphs between palettes.
+//   dark  — the city at night (navy-black)
+//   light — comic-book newsprint
+//   ember — full Spidey red
 export const themes = {
   dark: {
-    '--bg': '#08080A',
+    '--bg': '#07080F',
     '--fg': '#ECE8E1',
-    '--muted': 'rgba(236, 232, 225, 0.56)',
+    '--muted': 'rgba(236, 232, 225, 0.58)',
     '--line': 'rgba(236, 232, 225, 0.14)',
-    '--card': '#111114',
+    '--card': '#0F1220',
     '--shell': 'rgba(236, 232, 225, 0.05)',
   },
   light: {
     '--bg': '#ECE8E1',
-    '--fg': '#0B0B0D',
-    '--muted': 'rgba(11, 11, 13, 0.56)',
-    '--line': 'rgba(11, 11, 13, 0.14)',
+    '--fg': '#0A0B12',
+    '--muted': 'rgba(10, 11, 18, 0.6)',
+    '--line': 'rgba(10, 11, 18, 0.14)',
     '--card': '#E2DDD4',
-    '--shell': 'rgba(11, 11, 13, 0.05)',
+    '--shell': 'rgba(10, 11, 18, 0.05)',
   },
   ember: {
-    '--bg': '#FF5C28',
-    '--fg': '#0B0B0D',
-    '--muted': 'rgba(11, 11, 13, 0.62)',
-    '--line': 'rgba(11, 11, 13, 0.2)',
-    '--card': '#F04E1C',
-    '--shell': 'rgba(11, 11, 13, 0.07)',
+    '--bg': '#E62429',
+    '--fg': '#0A0B12',
+    '--muted': 'rgba(10, 11, 18, 0.66)',
+    '--line': 'rgba(10, 11, 18, 0.22)',
+    '--card': '#C91D22',
+    '--shell': 'rgba(10, 11, 18, 0.07)',
   },
 }
 

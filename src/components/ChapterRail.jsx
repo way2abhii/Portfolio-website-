@@ -2,10 +2,12 @@ import { useRef, useState } from 'react'
 import { ScrollTrigger, useGSAP } from '../lib/gsap'
 import { useApp } from '../lib/app'
 import { scrollTo } from '../lib/lenis'
+import SpiderMark from './SpiderMark'
 
 /**
  * A quiet table of contents pinned to the right edge. Ticks for every
- * chapter; the active one names itself. Click to travel.
+ * chapter; the active one names itself. Click to travel. A spider lets
+ * itself down the silk thread as you scroll through the page.
  */
 export default function ChapterRail({ chapters }) {
   const ref = useRef(null)
@@ -42,6 +44,9 @@ export default function ChapterRail({ chapters }) {
         {chapters[active]?.label}
       </span>
       <ol className="rail__ticks">
+        <li className="rail__spider" aria-hidden="true">
+          <SpiderMark size={14} weight={4.6} />
+        </li>
         {chapters.map((c, i) => (
           <li key={c.label}>
             <button
